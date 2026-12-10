@@ -1,0 +1,398 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Password Security Checker</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 25px 15px;
+    background: #080f1e;
+    color: #f8fafc;
+    font-family: Arial, sans-serif;
+}
+
+.container {
+    max-width: 500px;
+    margin: 30px auto;
+    padding: 25px;
+    background: #111c30;
+    border: 1px solid #263852;
+    border-radius: 18px;
+}
+
+h1 {
+    color: #38bdf8;
+    text-align: center;
+}
+
+.subtitle {
+    text-align: center;
+    color: #94a3b8;
+    margin-bottom: 30px;
+}
+
+label {
+    display: block;
+    margin-bottom: 10px;
+}
+
+input {
+    width: 100%;
+    padding: 15px;
+    background: #080f1e;
+    border: 1px solid #334155;
+    border-radius: 9px;
+    color: white;
+    font-size: 15px;
+}
+
+.counter {
+    text-align: right;
+    color: #94a3b8;
+    font-size: 12px;
+    margin-top: 8px;
+}
+
+.buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 15px;
+}
+
+button {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    background: #0284c7;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#clearButton {
+    background: #334155;
+}
+
+#toggleButton {
+    background: #1e40af;
+}
+
+#copyButton {
+    background: #047857;
+    width: 100%;
+    margin-top: 12px;
+}
+
+.strength-box, .result-box, .tips-box {
+    margin-top: 22px;
+    padding: 18px;
+    background: #080f1e;
+    border: 1px solid #263852;
+    border-radius: 12px;
+}
+
+.strength-title {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+#strengthText {
+    color: #94a3b8;
+}
+
+.strength-track {
+    width: 100%;
+    height: 10px;
+    background: #334155;
+    border-radius: 20px;
+    margin-top: 15px;
+    overflow: hidden;
+}
+
+#strengthBar {
+    width: 0%;
+    height: 100%;
+    background: #64748b;
+    transition: width 0.3s;
+}
+
+h3 {
+    color: #38bdf8;
+}
+
+#result, #tips {
+    color: #cbd5e1;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+.footer {
+    text-align: center;
+    color: #64748b;
+    font-size: 12px;
+    margin-top: 25px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>🔐 Password Security Checker</h1>
+
+    <p class="subtitle">
+        Check your password strength and improve your security.
+    </p>
+
+    <label for="password">Enter a test password</label>
+
+    <input
+        type="password"
+        id="password"
+        placeholder="Type your password..."
+        autocomplete="off"
+    >
+
+    <p class="counter" id="counter">Characters: 0</p>
+
+    <div class="buttons">
+        <button type="button" id="toggleButton">Show Password</button>
+        <button type="button" id="checkButton">Check Password</button>
+        <button type="button" id="clearButton">Clear</button>
+    </div>
+
+    <div class="strength-box">
+        <div class="strength-title">
+            <strong>Password Strength</strong>
+            <span id="strengthText">Not checked</span>
+        </div>
+
+        <div class="strength-track">
+            <div id="strengthBar"></div>
+        </div>
+    </div>
+
+    <div class="result-box">
+        <h3>Security Analysis</h3>
+        <p id="result">Your results will appear here.</p>
+    </div>
+
+    <div class="tips-box">
+        <h3>🛡️ Security Recommendations</h3>
+        <p id="tips">Your security tips will appear here.</p>
+    </div>
+
+    <button type="button" id="copyButton">
+        Copy Security Report
+    </button>
+
+    <p class="footer">
+        Passwords are checked locally in your browser.
+        Never enter your real password into a test tool.
+    </p>
+
+</div>
+
+<script>
+
+const passwordInput = document.getElementById("password");
+const result = document.getElementById("result");
+const tips = document.getElementById("tips");
+const strengthBar = document.getElementById("strengthBar");
+const strengthText = document.getElementById("strengthText");
+const counter = document.getElementById("counter");
+
+let latestReport = "";
+
+const commonPasswords = [
+    "password123",
+    "12345678",
+    "qwerty123",
+    "admin123",
+    "iloveyou",
+    "password",
+    "123456789",
+    "welcome123",
+    "abc123",
+    "letmein"
+];
+
+function analysePassword() {
+
+    const password = passwordInput.value;
+
+    counter.innerText = "Characters: " + password.length;
+
+    if (password.length === 0) {
+        strengthText.innerText = "Not checked";
+        strengthBar.style.width = "0%";
+        result.innerText = "Your results will appear here.";
+        tips.innerText = "Your security tips will appear here.";
+        latestReport = "";
+        return;
+    }
+
+    let score = 0;
+    let checks = [];
+    let advice = [];
+
+    const isCommon = commonPasswords.includes(password.toLowerCase());
+
+    if (password.length >= 12) {
+        score++;
+        checks.push("✓ At least 12 characters");
+    } else {
+        checks.push("✗ At least 12 characters");
+        advice.push("Use at least 12 characters.");
+    }
+
+    if (/[A-Z]/.test(password)) {
+        score++;
+        checks.push("✓ Uppercase letter");
+    } else {
+        checks.push("✗ Uppercase letter");
+        advice.push("Include an uppercase letter.");
+    }
+
+    if (/[a-z]/.test(password)) {
+        score++;
+        checks.push("✓ Lowercase letter");
+    } else {
+        checks.push("✗ Lowercase letter");
+        advice.push("Include a lowercase letter.");
+    }
+
+    if (/[0-9]/.test(password)) {
+        score++;
+        checks.push("✓ Number");
+    } else {
+        checks.push("✗ Number");
+        advice.push("Include a number.");
+    }
+
+    if (/[^A-Za-z0-9]/.test(password)) {
+        score++;
+        checks.push("✓ Special character");
+    } else {
+        checks.push("✗ Special character");
+        advice.push("Include a special character.");
+    }
+
+    let strength;
+    let percentage;
+    let barColor;
+
+    if (score <= 2) {
+        strength = "WEAK";
+        percentage = 33;
+        barColor = "#ef4444";
+    } else if (score <= 4) {
+        strength = "MEDIUM";
+        percentage = 66;
+        barColor = "#f59e0b";
+    } else {
+        strength = "STRONG";
+        percentage = 100;
+        barColor = "#22c55e";
+    }
+
+    if (isCommon) {
+        strength = "WEAK";
+        percentage = 20;
+        barColor = "#ef4444";
+        advice.push("This is a commonly guessed password. Choose another one.");
+    }
+
+    advice.push("Never reuse passwords across accounts.");
+    advice.push("Consider using a trusted password manager.");
+
+    strengthText.innerText = strength;
+    strengthText.style.color = barColor;
+
+    strengthBar.style.width = percentage + "%";
+    strengthBar.style.background = barColor;
+
+    result.innerHTML =
+        "<strong>Strength: " + strength + "</strong><br><br>" +
+        "Score: " + score + "/5<br><br>" +
+        checks.join("<br>");
+
+    tips.innerHTML =
+        advice.map(tip => "• " + tip).join("<br>");
+
+    // Create report without including the password
+    latestReport =
+        "PASSWORD SECURITY REPORT\n\n" +
+        "Strength: " + strength + "\n" +
+        "Score: " + score + "/5\n" +
+        "Character count: " + password.length + "\n\n" +
+        "SECURITY CHECKS\n" +
+        checks.join("\n") + "\n\n" +
+        "RECOMMENDATIONS\n" +
+        advice.join("\n");
+}
+
+// Live checking
+passwordInput.addEventListener("input", analysePassword);
+
+// Show or hide
+document.getElementById("toggleButton").addEventListener("click", function() {
+
+    if (passwordInput.type === "password") {
+        passwordInput.type = "text";
+        this.innerText = "Hide Password";
+    } else {
+        passwordInput.type = "password";
+        this.innerText = "Show Password";
+    }
+
+});
+
+// Manual check
+document.getElementById("checkButton").addEventListener("click", analysePassword);
+
+// Clear
+document.getElementById("clearButton").addEventListener("click", function() {
+
+    passwordInput.value = "";
+    passwordInput.type = "password";
+
+    document.getElementById("toggleButton").innerText = "Show Password";
+
+    analysePassword();
+
+});
+
+// Copy report
+document.getElementById("copyButton").addEventListener("click", async function() {
+
+    if (latestReport === "") {
+        alert("Check a test password first.");
+        return;
+    }
+
+    try {
+        await navigator.clipboard.writeText(latestReport);
+        alert("Security report copied successfully!");
+    } catch (error) {
+        alert("Copy failed. Try opening the project in Safari.");
+    }
+
+});
+
+</script>
+
+</body>
+</html>
